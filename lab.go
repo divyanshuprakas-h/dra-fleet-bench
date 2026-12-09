@@ -29,6 +29,15 @@ func slice(index int) *r.ResourceSlice {
 	return s
 }
 
+func fleet(n int) []*r.ResourceSlice {
+	out := make([]*r.ResourceSlice, n)
+	for i := range out {
+		out[i] = slice(i)
+	}
+	return out
+}
+
 func main() {
-	fmt.Println("generated slice:", slice(0).Name, "devices:", len(slice(0).Spec.Devices))
+	ss := fleet(10)
+	fmt.Printf("generated %d node pools (%d devices)\n", len(ss), len(ss)*8)
 }
