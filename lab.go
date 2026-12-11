@@ -37,6 +37,15 @@ func slice(index int) *r.ResourceSlice {
 	}
 	return s
 }
+func claim(name string, count int64, slot string) *r.ResourceClaim {
+	req := &r.ExactDeviceRequest{DeviceClassName: "lab-gpu", AllocationMode: r.DeviceAllocationModeExactCount, Count: count}
+	if slot != "" {
+		req.Selectors = []r.DeviceSelector{selector("device.attributes['" + driver + "'].slot == '" + slot + "'")}
+	}
+	c := &r.ResourceClaim{TypeMeta: m.TypeMeta{Kind: "ResourceClaim", APIVersion: "resource.k8s.io/v1"}, ObjectMeta: m.ObjectMeta{Name: name, Namespace: "default"}}
+	c.Spec.Devices.Requests = []r.DeviceRequest{{Name: "gpu", Exactly: req}}
+	return c
+}
 func must(err error) {
 	if err != nil {
 		panic(err)
@@ -63,9 +72,6 @@ func fleet(n int) []*r.ResourceSlice {
 }
 func main() {
 	ss := fleet(10)
-	req := &r.ExactDeviceRequest{DeviceClassName: "lab-gpu", AllocationMode: r.DeviceAllocationModeExactCount, Count: 1}
-	c := &r.ResourceClaim{TypeMeta: m.TypeMeta{Kind: "ResourceClaim", APIVersion: "resource.k8s.io/v1"}, ObjectMeta: m.ObjectMeta{Name: "probe", Namespace: "default"}}
-	c.Spec.Devices.Requests = []r.DeviceRequest{{Name: "gpu", Exactly: req}}
-	got := allocate(ss, 0, c, sets.New[d.DeviceID](), cel.NewCache(32, cel.Features{}))
+	got := allocate(ss, 0, claim("probe", 1, "gpu-7"), sets.New[d.DeviceID](), cel.NewCache(32, cel.Features{}))
 	fmt.Println("allocated:", got[0].Pool, got[0].Device)
 }
