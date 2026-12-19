@@ -1,0 +1,421 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "kind": "DeviceClass",
+      "apiVersion": "resource.k8s.io/v1",
+      "metadata": {
+        "name": "lab-gpu"
+      },
+      "spec": {
+        "selectors": [
+          {
+            "cel": {
+              "expression": "device.driver == 'gpu.lab.example.com'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Node",
+      "metadata": {
+        "annotations": {
+          "kwok.x-k8s.io/node": "fake"
+        },
+        "labels": {
+          "kubernetes.io/hostname": "lab-node-0000",
+          "type": "kwok",
+          "lab.example.com/placement": "yes"
+        },
+        "name": "lab-node-0000"
+      },
+      "status": {
+        "allocatable": {
+          "cpu": "32",
+          "memory": "128Gi",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "32",
+          "memory": "128Gi",
+          "pods": "110"
+        }
+      }
+    },
+    {
+      "kind": "ResourceSlice",
+      "apiVersion": "resource.k8s.io/v1",
+      "metadata": {
+        "name": "lab-node-0000"
+      },
+      "spec": {
+        "driver": "gpu.lab.example.com",
+        "pool": {
+          "name": "lab-node-0000",
+          "generation": 1,
+          "resourceSliceCount": 1
+        },
+        "nodeName": "lab-node-0000",
+        "devices": [
+          {
+            "name": "gpu-0",
+            "attributes": {
+              "slot": {
+                "string": "gpu-0"
+              }
+            }
+          },
+          {
+            "name": "gpu-1",
+            "attributes": {
+              "slot": {
+                "string": "gpu-1"
+              }
+            }
+          },
+          {
+            "name": "gpu-2",
+            "attributes": {
+              "slot": {
+                "string": "gpu-2"
+              }
+            }
+          },
+          {
+            "name": "gpu-3",
+            "attributes": {
+              "slot": {
+                "string": "gpu-3"
+              }
+            }
+          },
+          {
+            "name": "gpu-4",
+            "attributes": {
+              "slot": {
+                "string": "gpu-4"
+              }
+            }
+          },
+          {
+            "name": "gpu-5",
+            "attributes": {
+              "slot": {
+                "string": "gpu-5"
+              }
+            }
+          },
+          {
+            "name": "gpu-6",
+            "attributes": {
+              "slot": {
+                "string": "gpu-6"
+              }
+            }
+          },
+          {
+            "name": "gpu-7",
+            "attributes": {
+              "slot": {
+                "string": "gpu-7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Node",
+      "metadata": {
+        "annotations": {
+          "kwok.x-k8s.io/node": "fake"
+        },
+        "labels": {
+          "kubernetes.io/hostname": "lab-node-0001",
+          "type": "kwok",
+          "lab.example.com/placement": "yes"
+        },
+        "name": "lab-node-0001"
+      },
+      "status": {
+        "allocatable": {
+          "cpu": "32",
+          "memory": "128Gi",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "32",
+          "memory": "128Gi",
+          "pods": "110"
+        }
+      }
+    },
+    {
+      "kind": "ResourceSlice",
+      "apiVersion": "resource.k8s.io/v1",
+      "metadata": {
+        "name": "lab-node-0001"
+      },
+      "spec": {
+        "driver": "gpu.lab.example.com",
+        "pool": {
+          "name": "lab-node-0001",
+          "generation": 1,
+          "resourceSliceCount": 1
+        },
+        "nodeName": "lab-node-0001",
+        "devices": [
+          {
+            "name": "gpu-0",
+            "attributes": {
+              "slot": {
+                "string": "gpu-0"
+              }
+            }
+          },
+          {
+            "name": "gpu-1",
+            "attributes": {
+              "slot": {
+                "string": "gpu-1"
+              }
+            }
+          },
+          {
+            "name": "gpu-2",
+            "attributes": {
+              "slot": {
+                "string": "gpu-2"
+              }
+            }
+          },
+          {
+            "name": "gpu-3",
+            "attributes": {
+              "slot": {
+                "string": "gpu-3"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "scheduling.k8s.io/v1beta1",
+      "kind": "PodGroup",
+      "metadata": {
+        "name": "bench-group",
+        "namespace": "default"
+      },
+      "spec": {
+        "schedulingPolicy": {
+          "gang": {
+            "minCount": 3
+          }
+        }
+      }
+    },
+    {
+      "kind": "ResourceClaim",
+      "apiVersion": "resource.k8s.io/v1",
+      "metadata": {
+        "name": "probe-0",
+        "namespace": "default"
+      },
+      "spec": {
+        "devices": {
+          "requests": [
+            {
+              "name": "gpu",
+              "exactly": {
+                "deviceClassName": "lab-gpu",
+                "allocationMode": "ExactCount",
+                "count": 4
+              }
+            }
+          ]
+        }
+      },
+      "status": {}
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "name": "probe-0",
+        "namespace": "default",
+        "labels": {
+          "lab.example.com/batch": "bench"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "registry.k8s.io/pause:3.10",
+            "name": "probe",
+            "resources": {
+              "claims": [
+                {
+                  "name": "gpu"
+                }
+              ]
+            }
+          }
+        ],
+        "nodeSelector": {
+          "lab.example.com/placement": "yes"
+        },
+        "resourceClaims": [
+          {
+            "name": "gpu",
+            "resourceClaimName": "probe-0"
+          }
+        ],
+        "tolerations": [
+          {
+            "operator": "Exists"
+          }
+        ],
+        "schedulingGroup": {
+          "podGroupName": "bench-group"
+        }
+      }
+    },
+    {
+      "kind": "ResourceClaim",
+      "apiVersion": "resource.k8s.io/v1",
+      "metadata": {
+        "name": "probe-1",
+        "namespace": "default"
+      },
+      "spec": {
+        "devices": {
+          "requests": [
+            {
+              "name": "gpu",
+              "exactly": {
+                "deviceClassName": "lab-gpu",
+                "allocationMode": "ExactCount",
+                "count": 4
+              }
+            }
+          ]
+        }
+      },
+      "status": {}
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "name": "probe-1",
+        "namespace": "default",
+        "labels": {
+          "lab.example.com/batch": "bench"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "registry.k8s.io/pause:3.10",
+            "name": "probe",
+            "resources": {
+              "claims": [
+                {
+                  "name": "gpu"
+                }
+              ]
+            }
+          }
+        ],
+        "nodeSelector": {
+          "lab.example.com/placement": "yes"
+        },
+        "resourceClaims": [
+          {
+            "name": "gpu",
+            "resourceClaimName": "probe-1"
+          }
+        ],
+        "tolerations": [
+          {
+            "operator": "Exists"
+          }
+        ],
+        "schedulingGroup": {
+          "podGroupName": "bench-group"
+        }
+      }
+    },
+    {
+      "kind": "ResourceClaim",
+      "apiVersion": "resource.k8s.io/v1",
+      "metadata": {
+        "name": "probe-2",
+        "namespace": "default"
+      },
+      "spec": {
+        "devices": {
+          "requests": [
+            {
+              "name": "gpu",
+              "exactly": {
+                "deviceClassName": "lab-gpu",
+                "allocationMode": "ExactCount",
+                "count": 4
+              }
+            }
+          ]
+        }
+      },
+      "status": {}
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "name": "probe-2",
+        "namespace": "default",
+        "labels": {
+          "lab.example.com/batch": "bench"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "registry.k8s.io/pause:3.10",
+            "name": "probe",
+            "resources": {
+              "claims": [
+                {
+                  "name": "gpu"
+                }
+              ]
+            }
+          }
+        ],
+        "nodeSelector": {
+          "lab.example.com/placement": "yes"
+        },
+        "resourceClaims": [
+          {
+            "name": "gpu",
+            "resourceClaimName": "probe-2"
+          }
+        ],
+        "tolerations": [
+          {
+            "operator": "Exists"
+          }
+        ],
+        "schedulingGroup": {
+          "podGroupName": "bench-group"
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}
