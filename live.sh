@@ -28,6 +28,10 @@ kwok=https://github.com/kubernetes-sigs/kwok/releases/download/v0.8.0
 kubectl apply -f "$kwok/kwok.yaml"
 kubectl apply -f "$kwok/stage-fast.yaml"
 kubectl rollout status deployment/kwok-controller -n kube-system --timeout=180s
+if [[ "${1:-matrix}" == scale ]]; then
+  python3 scale.py
+  exit 0
+fi
 python3 live.py matrix
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/kueue/releases/download/v0.20.0/manifests.yaml
 kubectl -n kueue-system rollout status deployment/kueue-controller-manager --timeout=240s
