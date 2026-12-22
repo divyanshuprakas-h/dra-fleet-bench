@@ -3,11 +3,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [live.sh, live.py, template.json, quota.yaml, .github/workflows/live.yml]
+    paths: [scale.py, live.sh, live.py, template.json, quota.yaml, .github/workflows/live.yml]
 permissions:
   contents: read
 jobs:
   scheduler:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [matrix, scale]
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -20,4 +24,4 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           python3 -m pip install PyYAML==6.0.3
       - name: Check placement and admission
-        run: bash live.sh
+        run: bash live.sh ${{ matrix.phase }}
