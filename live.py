@@ -127,6 +127,27 @@ def matrix():
     report(f"{len(used)} unique device allocations verified")
 
 
+def apply_quota():
+    # Deployment availability can precede webhook endpoint propagation.
+    # A dry run probes admission without partially creating the five objects.
+    # Server-side apply also makes a transient failure during the real write safe to retry.
+    for mode in (["--dry-run=server"], []):
+        deadline = time.monotonic() + 90
+        while True:
+            result = subprocess.run(
+                ["kubectl", "--request-timeout=30s", "apply", "--server-side", *mode,
+                 "-f", str(ROOT / "quota.yaml")],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            if result.returncode == 0:
+                break
+            transient = ("failed calling webhook" in result.stderr and
+                         "kueue-webhook-service" in result.stderr)
+            if not transient or time.monotonic() >= deadline:
+                raise RuntimeError(result.stderr)
+            print("Waiting for the Kueue admission webhook", flush=True)
+            time.sleep(3)
+
+
 def quota():
     nodes, slices, _, _ = objects("quota", (8, 4), False)
     node, s = nodes[0], slices[0]
@@ -135,7 +156,7 @@ def quota():
     create([node])
     ready([node])
     create([s])
-    kubectl("create", "-f", str(ROOT/"quota.yaml"))
+    apply_quota()
     for _ in range(60):
         workloads = get("workloads.kueue.x-k8s.io")["items"]
         pods = get("pods","-l","job-name=lab-quota-probe")["items"]

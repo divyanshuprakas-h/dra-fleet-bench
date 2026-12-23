@@ -32,3 +32,25 @@ class LiveFixtures(unittest.TestCase):
                 self.assertEqual(c['metadata']['name'],p['spec']['resourceClaims'][0]['resourceClaimName'])
                 self.assertEqual(c['spec']['devices']['requests'][0]['exactly']['count'],1)
         self.assertEqual(len(ids),24)
+
+
+class QuotaReadiness(unittest.TestCase):
+    def test_retry(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+        from live import apply_quota
+        error = CompletedProcess([], 1, '', 'failed calling webhook kueue-webhook-service')
+        ok = CompletedProcess([], 0, '', '')
+        with patch('live.subprocess.run', side_effect=[error,ok,error,ok]) as run, patch('live.time.sleep'):
+            apply_quota()
+        self.assertEqual([('--dry-run=server' in call.args[0]) for call in run.call_args_list],
+                         [True,True,False,False])
+
+    def test_validation_error_stops(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+        from live import apply_quota
+        with patch('live.subprocess.run',return_value=CompletedProcess([],1,'','bad field')) as run:
+            with self.assertRaisesRegex(RuntimeError,'bad field'):
+                apply_quota()
+            run.assert_called_once()
