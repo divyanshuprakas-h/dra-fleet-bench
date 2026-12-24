@@ -7,6 +7,19 @@ All 110 cases reproduced byte-for-byte. No physical GPUs were used.
 
 [Research and assumptions](RESEARCH.md) · [All case data](fragmentation.csv) · [Initial timings](samples.csv) · [Repeat timings](repeat.csv)
 
+## Live cluster results
+
+[Corrected workflow and repeat](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51624936484) · [Repeat observations](bindings-repeat.csv)
+
+[Live lab report](LIVE.md) · [Raw binding observations](bindings.csv) · [Placement and quota run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623339918) · [Scale run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415/job/159566067164)
+
+| Experiment | Observation |
+|---|---|
+| 8 + 4 devices, independent / grouped | 3 / 3 Pods bound respectively |
+| 6 + 6 devices, independent / grouped | 2 / 0 Pods bound respectively |
+| 80, 1,000 and 10,000 synthetic devices | First pass 0.297, 0.268 and 0.520 s. Repeat 0.204, 0.214 and 0.406 s. Each burst included eight Pods. |
+| Kueue | Eight quota units reserved and the Job Pod bound |
+
 ## Allocation latency
 
 Each row summarizes 1,500 serial calls after 10 warmups. Times are in microseconds.
@@ -65,11 +78,10 @@ That run was discarded, the control fixed, and the matrix rerun.
 | Observer tests with mocked kubectl | Bound, wrong-node and timeout cases passed |
 | Invalid arguments | Zero nodes, excess workers, oversized fleet, zero samples and oversized export rejected |
 | Upstream gang scheduling plugin unit tests and Go vet | Passed |
-| Live KWOK binding, gang latency and Kueue admission | Unverified. KWOK was unavailable, Docker was unreachable and the test environment denied local socket binding. |
+| Live KWOK binding, gang latency and Kueue admission | Passed on hosted runners. See [live results](LIVE.md). |
 
-Kubernetes validation here covers built-in object validators. It excludes
-admission webhooks and Kueue CRDs. The predicted 3/3/2/0 binding results in
-[the live experiment plan](RESEARCH.md#the-smallest-live-test-worth-showing-next) remain hypotheses.
+Offline validation covers built-in object validators. It excludes
+admission webhooks and Kueue CRDs. The separate live run observed the predicted 3/3/2/0 binding counts and verified 32 unique allocations.
 
 ## Replay
 
