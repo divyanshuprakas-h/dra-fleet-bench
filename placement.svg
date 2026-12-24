@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" font-family="Arial,sans-serif" fill="#12283d"><rect width="960" height="350" rx="16" fill="#f1f5f6"/>
+<text x="36" y="48" font-size="26" font-weight="bold">Same 5,000 free devices. How many workers fit?</text>
+<text x="36" y="80" font-size="17">Each worker needs eight devices on a single node. Each square represents one device.</text>
+<text x="36" y="146" font-size="19" font-weight="bold">Packed occupancy</text>
+<rect x="255" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="282" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="309" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="336" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="363" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="390" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="417" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="444" y="122" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="493" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="520" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="547" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="574" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="601" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="628" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="655" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="682" y="122" width="23" height="30" rx="4" fill="#087b68"/>
+<text x="912" y="146" text-anchor="end" font-size="24" font-weight="bold">625 workers</text>
+<text x="36" y="236" font-size="19" font-weight="bold">Even occupancy</text>
+<rect x="255" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="282" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="309" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="336" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="363" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="390" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="417" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="444" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="493" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="520" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="547" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="574" y="212" width="23" height="30" rx="4" fill="#c5d0d9"/>
+<rect x="601" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="628" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="655" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<rect x="682" y="212" width="23" height="30" rx="4" fill="#087b68"/>
+<text x="912" y="236" text-anchor="end" font-size="24" font-weight="bold">0 workers</text>
+<rect x="36" y="300" width="15" height="15" rx="3" fill="#087b68"/><rect x="124" y="300" width="15" height="15" rx="3" fill="#c5d0d9"/><text x="59" y="313" font-size="16">Free</text><text x="147" y="313" font-size="16">Busy</text><text x="255" y="313" font-size="16">Two example nodes per row, repeated across 625 pairs.</text></svg>

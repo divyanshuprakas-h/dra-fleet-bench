@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRA fleet bench · Allocation explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#132b3d;font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:5vw 24px}header,section,footer,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}header,footer{font-size:14px}header{border-bottom:1px solid #c5d3da;padding-bottom:16px}a{color:#006958}h1{font-size:clamp(32px,5.6vw,56px);line-height:1.07;letter-spacing:-.04em;margin:42px 0 16px}p{max-width:710px;color:#40596a}button,select{font:inherit;color:inherit;background:white;border:1px solid #afc2cc;padding:9px 16px;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:#16354a;color:white}label{display:block;font-weight:600;margin-bottom:8px}section{margin:32px 0}article{padding:22px 24px;margin:12px 0;border-radius:13px;background:white}strong{font-size:22px}small{color:#425c70;font-size:14px}.bar{height:15px;background:#e3eaed;border-radius:5px;overflow:hidden;margin:14px 0 9px}.bar div{height:100%;background:#087b68}footer{padding-top:18px}#hint{margin:25px 0 10px;font-size:18px;font-weight:600}#width{display:flex;gap:5px}button:focus-visible,select:focus-visible{outline:3px solid #ea752c}
+h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.035em;line-height:1.15;margin:12px 0}
+h3{font-size:28px;margin:2px 0 18px}
+.second{border-top:1px solid #c5d3da;padding-top:36px;margin-top:46px;margin-bottom:14px}
+#pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.node{font-size:13px;color:#506779;margin-top:12px}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:4px}
+.slot{display:grid;place-items:center;height:36px;background:#e3eaed;border-radius:4px;font:600 14px system-ui;color:#435b6c}
+.pod0,.pod1,.pod2{color:white}.pod0{background:#087b68}.pod1{background:#345d9d}.pod2{background:#8a4770}
+.timeline{margin:8px 0 18px;display:grid;gap:3px;background:linear-gradient(to right,#e7edef 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid #e7edef}
+.tick{display:block;background:#087b68;width:9px;height:4px;border-radius:2px;transform:translateX(-100%)}
+</style>
+<main><header><b>DRA FLEET BENCH &nbsp; / &nbsp; 01</b><span>1,250 nodes · 10,000 synthetic devices</span></header>
+<h1>How far do 5,000 free GPUs go?</h1>
+<p>Change the number of devices each worker needs on a single node. Compare three ways to distribute the same 5,000 occupied slots.</p>
+<section><div><label id="widthlabel">Devices per worker</label><div id="width" role="group" aria-labelledby="widthlabel"></div></div>
+<div><label for="seed">Random layout</label><select id="seed"></select></div></section>
+<div id="results" aria-live="polite"></div>
+<p>Green shows the share of free devices used by complete claims. Leftover devices may still fit smaller requests. All figures come from recorded allocator trials. This page does not run a cluster.</p>
+<section class="second">
+<div><small>02 &nbsp; / &nbsp; LIVE SCHEDULER OBSERVATIONS</small>
+<h2>Can three Pods share twelve devices?</h2>
+<p>Each Pod needs four devices on one node. Choose how the twelve devices are distributed. The two panels show the recorded binding counts after 180 seconds.</p></div>
+<div id="shape" role="group" aria-label="Free devices per node"><button id="packed">8 + 4</button> <button id="even">6 + 6</button></div>
+</section>
+<div id="pairs" aria-live="polite"></div>
+<p id="reason"></p>
+<p><small>The drawing illustrates one possible assignment. Colors distinguish Pods. The observed binding counts and scheduler explanations come from the live cluster. Gray squares are unused slots.</small></p>
+<section class="second"><div><small>03 &nbsp; / &nbsp; CLIENT OBSERVATIONS</small>
+<h2>Eight new Pods at each fleet size</h2>
+<p>Each mark represents one Pod on a shared 0 to 0.6 second axis. Pods seen in the same poll share a timestamp. Timing includes Pod creation and client polling. These bursts used synthetic devices and carried earlier allocations forward.</p></div></section>
+<article id="bursts"></article>
+<p><a href="https://github.com/divyanshuprakas-h/dra-fleet-bench/blob/main/LIVE.md">Read the live methodology and limitations</a></p>
+<footer><a href="https://github.com/divyanshuprakas-h/dra-fleet-bench/blob/main/RESULTS.md">View experiment log</a><span>24 December 2026 · 110 recorded cases</span></footer></main>
+<script>
+const records={"packed":{"1":[625,5000,0],"2":[625,2500,0],"4":[625,1250,0],"5":[625,625,1875],"8":[625,625,0]},"even":{"1":[1250,5000,0],"2":[1250,2500,0],"4":[1250,1250,0],"5":[0,0,5000],"8":[0,0,5000]},"random-42":{"1":[1242,5000,0],"2":[1203,2180,640],"4":[796,804,1784],"5":[447,447,2765],"8":[8,8,4936]},"random-43":{"1":[1243,5000,0],"2":[1201,2190,620],"4":[806,811,1756],"5":[466,466,2670],"8":[5,5,4960]},"random-44":{"1":[1245,5000,0],"2":[1206,2190,620],"4":[811,813,1748],"5":[439,439,2805],"8":[2,2,4984]},"random-45":{"1":[1247,5000,0],"2":[1209,2189,622],"4":[796,801,1796],"5":[448,448,2760],"8":[5,5,4960]},"random-46":{"1":[1240,5000,0],"2":[1202,2175,650],"4":[782,785,1860],"5":[464,464,2680],"8":[3,3,4976]},"random-47":{"1":[1247,5000,0],"2":[1207,2202,596],"4":[810,813,1748],"5":[433,433,2835],"8":[3,3,4976]},"random-48":{"1":[1243,5000,0],"2":[1207,2192,616],"4":[799,806,1776],"5":[449,449,2755],"8":[7,7,4944]},"random-49":{"1":[1244,5000,0],"2":[1207,2209,582],"4":[796,802,1792],"5":[453,453,2735],"8":[6,6,4952]},"random-50":{"1":[1249,5000,0],"2":[1211,2187,626],"4":[786,794,1824],"5":[445,445,2775],"8":[8,8,4936]},"random-51":{"1":[1248,5000,0],"2":[1204,2190,620],"4":[798,805,1780],"5":[440,440,2800],"8":[7,7,4944]},"random-52":{"1":[1243,5000,0],"2":[1203,2186,628],"4":[798,807,1772],"5":[458,458,2710],"8":[9,9,4928]},"random-53":{"1":[1244,5000,0],"2":[1214,2184,632],"4":[781,786,1856],"5":[470,470,2650],"8":[5,5,4960]},"random-54":{"1":[1246,5000,0],"2":[1210,2198,604],"4":[811,815,1740],"5":[460,460,2700],"8":[4,4,4968]},"random-55":{"1":[1242,5000,0],"2":[1200,2204,592],"4":[802,805,1780],"5":[450,450,2750],"8":[3,3,4976]},"random-56":{"1":[1247,5000,0],"2":[1205,2187,626],"4":[782,785,1860],"5":[470,470,2650],"8":[3,3,4976]},"random-57":{"1":[1245,5000,0],"2":[1213,2173,654],"4":[791,791,1836],"5":[456,456,2720],"8":[0,0,5000]},"random-58":{"1":[1244,5000,0],"2":[1201,2180,640],"4":[807,810,1760],"5":[457,457,2715],"8":[3,3,4976]},"random-59":{"1":[1244,5000,0],"2":[1207,2165,670],"4":[787,790,1840],"5":[458,458,2710],"8":[3,3,4976]},"random-60":{"1":[1245,5000,0],"2":[1205,2188,624],"4":[797,803,1788],"5":[425,425,2875],"8":[6,6,4952]},"random-61":{"1":[1246,5000,0],"2":[1211,2188,624],"4":[801,806,1776],"5":[448,448,2760],"8":[5,5,4960]}};
+let width=8;
+const byId=id=>document.getElementById(id);
+const seed=byId('seed');
+for(let n=42;n<=61;n++) seed.add(new Option('Seed '+n,'random-'+n));
+for(const n of [1,2,4,5,8]){
+ const b=document.createElement('button');b.textContent=n;b.onclick=()=>{width=n;draw()};byId('width').append(b)
+}
+function draw(){
+ for(const b of byId('width').children)b.setAttribute('aria-pressed',Number(b.textContent)===width);
+ let html='';
+ for(const [k,title] of [['packed','Packed occupancy'],['even','Even occupancy'],[seed.value,'Random occupancy']]){
+ const [eligible,placed,left]=records[k][width];
+ html+='<article><div class="flex"><b>'+title+'</b><strong>'+placed.toLocaleString('en-US')+' workers</strong></div><div class="bar"><div style="width:'+((5000-left)/50)+'%"></div></div><div class="flex"><small>'+eligible+' eligible nodes at the start</small><small>'+left+' devices left over</small></div></article>'
+ }
+ const fits=Object.keys(records).filter(k=>k.startsWith('random-')&&records[k][width][1]>=8).length;
+ byId('results').innerHTML=html+'<div id="hint">'+fits+' of 20 random layouts fit at least eight workers at this size.</div>';
+}
+seed.onchange=draw;draw()
+const observations=[{"10": [0.29667, 0.29667, 0.29667, 0.29667, 0.29667, 0.29667, 0.29667, 0.29667], "125": [0.26833, 0.26833, 0.26833, 0.26833, 0.26833, 0.26833, 0.26833, 0.26833], "1250": [0.34234, 0.34234, 0.34234, 0.34234, 0.34234, 0.51976, 0.51976, 0.51976]}, {"10": [0.20377, 0.20377, 0.20377, 0.20377, 0.20377, 0.20377, 0.20377, 0.20377], "125": [0.21372, 0.21372, 0.21372, 0.21372, 0.21372, 0.21372, 0.21372, 0.21372], "1250": [0.24541, 0.24541, 0.24541, 0.24541, 0.24541, 0.40592, 0.40592, 0.40592]}];
+function changeLayout(even){
+ byId('packed').setAttribute('aria-pressed',!even);
+ byId('even').setAttribute('aria-pressed',even);
+ const sizes=even?[6,6]:[8,4];
+ byId('pairs').innerHTML=[false,true].map(group=>{
+   const count=even?(group?0:2):3;
+   let worker=0;
+   const nodes=sizes.map((size,i)=>{
+     let cells='';
+     for(let n=0;n<size;n++){
+       const full=n<4*Math.floor(size/4)&&worker<count;
+       cells+='<i class="slot '+(full?'pod'+worker:'')+'">'+(full?'ABC'[worker]:'·')+'</i>';
+       if(full&&n%4===3)worker++;
+     }
+     return '<div class="node">Node '+(i+1)+'<div class="slots" aria-hidden="true">'+cells+'</div></div>'
+   }).join('');
+   return '<article><small>'+(group?'GROUP MINIMUM 3':'INDEPENDENT')+'</small><h3>'+count+' of 3 bound</h3>'+nodes+'</article>';
+ }).join('');
+ byId('reason').textContent=even?'Two slots remain on each node after two independent Pods bind. Neither node can fit the third Pod. The group therefore misses its minimum of three.':'Two Pods fit on the eight-device node. The other Pod fits on the four-device node. Both policies allow all three to bind.';
+}
+byId('packed').onclick=()=>changeLayout(false);
+byId('even').onclick=()=>changeLayout(true);
+changeLayout(true);
+for(const [i,run] of observations.entries()){
+ byId('bursts').innerHTML+='<h3>'+(i===0?'First pass':'Repeat')+'</h3>';
+ for(const [nodes,times] of Object.entries(run)){
+ const last=Math.max(...times);
+ const ticks=times.map(t=>'<span class="tick" title="'+t+' seconds" style="margin-left:'+100*t/0.6+'%"></span>').join('');
+ byId('bursts').innerHTML+='<div class="flex"><b>'+(Number(nodes)*8).toLocaleString('en-US')+' devices</b><small>'+last.toFixed(3)+' s to observe all eight</small></div><div class="timeline">'+ticks+'</div>';
+}}
+</script></html>
