@@ -1,4 +1,6 @@
-# Experiment results · 24 December 2026
+# Experiment results
+
+Measurements recorded on 24 December 2026 · [Commit history, 5–24 December 2026](PROGRESS.md)
 
 **5,000 free devices supported anywhere from zero to 625 eight-device claims.**
 The difference was how the free slots were distributed across 1,250 nodes.

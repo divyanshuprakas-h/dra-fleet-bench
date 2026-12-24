@@ -65,7 +65,7 @@ h3{font-size:28px;margin:2px 0 18px}
 <p>Each mark represents one Pod on a shared 0 to 0.6 second axis. Pods seen in the same poll share a timestamp. Timing includes Pod creation and client polling. These bursts used synthetic devices and carried earlier allocations forward.</p></div></section>
 <article id="bursts"></article>
 <p><a href="https://github.com/divyanshuprakas-h/dra-fleet-bench/blob/main/LIVE.md">Read the live methodology and limitations</a></p>
-<footer><a href="https://github.com/divyanshuprakas-h/dra-fleet-bench/blob/main/RESULTS.md">View experiment log</a><span>24 December 2026 · 110 recorded cases</span></footer></main>
+<footer><a href="https://github.com/divyanshuprakas-h/dra-fleet-bench/blob/main/RESULTS.md">View experiment log</a><span>Measured 24 December 2026 · 110 recorded cases</span></footer></main>
 <script>
 const records=DATA;
 let width=8;

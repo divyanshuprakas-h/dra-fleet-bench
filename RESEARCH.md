@@ -1,6 +1,8 @@
 # Why 5,000 free GPUs may fit zero eight-GPU workers
 
-NeoCloudCon Europe 2027 • DRA fleet bench • 24 December 2026
+NeoCloudCon Europe 2027 · DRA fleet bench · [Commit history, 5–24 December 2026](PROGRESS.md)
+
+Research snapshot and measurements from 24 December 2026.
 
 **Question.** Would you admit eight workers asking for eight GPUs each if the fleet reports 5,000 devices free? Look at the per-node distribution first. With eight slots per node a worker needs an entirely free node. In our controlled layouts, the number of workers that fit varied from zero to 625.
 

@@ -1,6 +1,8 @@
 # Live scheduler experiments
 
-24 December 2026 · GitHub-hosted Ubuntu runner · Kubernetes v1.37.0 · kind v0.33.0 · KWOK v0.8.0
+Cluster runs on 24 December 2026 · [Commit history](PROGRESS.md)
+
+GitHub-hosted Ubuntu runner · Kubernetes v1.37.0 · kind v0.33.0 · KWOK v0.8.0
 
 The API server, scheduler and controllers ran in a disposable kind cluster.
 KWOK simulated the worker nodes. ResourceSlices advertised synthetic whole devices.
