@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scale.py, live.sh, live.py, template.json, quota.yaml, .github/workflows/live.yml]
+    paths: [edges.py, scheduler_metrics.py, scale.py, live.sh, live.py, template.json, quota.yaml, .github/workflows/live.yml]
 permissions:
   contents: read
 jobs:
