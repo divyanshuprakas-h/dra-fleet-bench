@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 export KUBECONFIG="$tmp/config"
-name="dra-lab-$$"
+name="dra-lab-$(python3 -c 'import secrets; print(secrets.token_hex(6))')"
 cleanup() {
   if [[ "$?" != 0 && -s "$KUBECONFIG" ]]; then
     kubectl get pods -A -o wide || true

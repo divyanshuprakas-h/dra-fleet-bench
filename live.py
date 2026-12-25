@@ -60,6 +60,27 @@ def report(message):
             print("- " + message, file=file)
 
 
+def pending_signals(pod, events):
+    uid = pod["metadata"]["uid"]
+    messages = [e.get("message", "") for e in events
+                if e.get("reason") == "FailedScheduling"
+                and e.get("involvedObject", {}).get("uid") == uid]
+    print(pod["metadata"]["name"], messages[-1:])
+    signals = set()
+    if any("2 cannot allocate all claims" in m for m in messages):
+        signals.add("dra")
+    if any("minCount (3) cannot be satisfied" in m for m in messages):
+        signals.add("gang")
+    return signals
+
+
+def owned_by_probe(items, uid):
+    return [item for item in items if any(
+        owner.get("controller") is True and owner.get("kind") == "Job"
+        and owner.get("name") == "lab-quota-probe" and owner.get("uid") == uid
+        for owner in item["metadata"].get("ownerReferences", []))]
+
+
 def matrix():
     cases = [("packed", (8, 4), False, 3), ("grouped", (8, 4), True, 3),
              ("even", (6, 6), False, 2), ("blocked", (6, 6), True, 0)]
@@ -97,6 +118,7 @@ def matrix():
         time.sleep(3)
     if len(observed) != 12:
         raise RuntimeError("missing Pods")
+    evidence = {"even": set(), "blocked": set()}
     used = set()
     for pod in observed:
         spec = pod["spec"]
@@ -107,10 +129,10 @@ def matrix():
         node = spec.get("nodeName")
         if not node:
             events = get("events", "--field-selector", "involvedObject.name="+name)["items"]
-            failures = [e["message"] for e in events if e["reason"] == "FailedScheduling"]
-            print(name, failures[-1:] or "no FailedScheduling event")
-            if not failures and not any(c["type"]=="PodScheduled" and c["status"]=="False" for c in pod.get("status",{}).get("conditions",[])):
-                raise RuntimeError("pending without scheduler evidence: "+name)
+            signals = pending_signals(pod, events)
+            if prefix not in evidence or not signals or (prefix == "even" and "dra" not in signals):
+                raise RuntimeError("missing expected scheduling failure for "+name)
+            evidence[prefix].update(signals)
             continue
         results = get("resourceclaim", name)["status"]["allocation"]["devices"]["results"]
         if len(results) != 4 or not node.startswith(prefix+"-node-"):
@@ -120,6 +142,9 @@ def matrix():
             if key in used or key[0] != node or key[1] not in inventory[node] or item["driver"] != "gpu.lab.example.com":
                 raise RuntimeError("duplicate or invalid allocation")
             used.add(key)
+    if "dra" not in evidence["even"] or evidence["blocked"] != {"dra", "gang"}:
+        raise RuntimeError(f"incomplete scheduling evidence: {evidence}")
+    report("Verified claim allocation failures in both fragmented cases and minCount in blocked")
     for key, shape, gang, target in cases:
         report(f"{key} {shape}, gang={gang}: {counts[key]}/3 bound after 180 s, expected {target}")
         if counts[key] != target:
@@ -157,12 +182,15 @@ def quota():
     ready([node])
     create([s])
     apply_quota()
+    uid = get("job", "lab-quota-probe")["metadata"]["uid"]
     for _ in range(60):
         workloads = get("workloads.kueue.x-k8s.io")["items"]
         pods = get("pods","-l","job-name=lab-quota-probe")["items"]
-        if workloads and pods and pods[0]["spec"].get("nodeName"):
-            status = workloads[0]["status"]
-            if any(c["type"]=="Admitted" and c["status"]=="True" for c in status["conditions"]):
+        workloads = owned_by_probe(workloads, uid)
+        pods = owned_by_probe(pods, uid)
+        if len(workloads) == len(pods) == 1 and pods[0]["spec"].get("nodeName"):
+            status = workloads[0].get("status", {})
+            if any(c["type"]=="Admitted" and c["status"]=="True" for c in status.get("conditions", [])):
                 usage = status["admission"]["podSetAssignments"][0]["resourceUsage"]
                 if str(usage.get("example.com/gpu")) != "8" or pods[0]["spec"]["nodeName"] != "lab-node-0000":
                     raise RuntimeError(f"incorrect quota reservation {usage}")
