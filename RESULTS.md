@@ -70,6 +70,24 @@ a capacity check before scheduling. No PodGroup was bound in this experiment.
 An independent arithmetic check caught an early mislabeled packed control.
 That run was discarded, the control fixed, and the matrix rerun.
 
+## Quota and device controls
+
+[Run 7](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51757999285/job/160006261555) recorded all seven cases below. Both waiting Jobs kept the same UID through admission. Kueue withheld admission, leaving the Jobs suspended. No Pod existed for either Job while it waited.
+
+| Case | Observed outcome |
+|---|---|
+| Eight units already reserved | Kueue reported eight more needed. After the holder was deleted, waiting-eight reserved eight and bound to reserve-node-0000. |
+| Eight requested against a limit of four | Kueue reported maximum capacity four. After the limit rose to eight, over-limit reserved eight and bound to reserve-node-0001. |
+| One of four devices tainted | The four-device request remained pending. |
+| Same taint with a matching device toleration | All four IDs were allocated. |
+| Two fabric domains with two devices each, matching required | The four-device request remained pending. |
+| All four devices in one domain, matching required | All four IDs were allocated. |
+| Two fabric domains with two devices each, matching disabled | All four IDs were allocated. |
+
+The two negative placement cases had claim allocation failure events and no binding during the 60-second check. They show how a device rule can prevent placement even when the device count is sufficient. The fabric domains are synthetic device attributes on a single worker.
+
+**Reproduction caveat.** [Run 6](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51757763753) failed when the simulated holder completed too early. Run 7 passed with the same lifecycle settings, exposing a timing dependency. [Run 8](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51758549175) uses explicit deletion to control release. See [the protocol](LIVE.md#quota-taints-and-fabric-placement).
+
 ## Verification record
 
 | Check | Result |
@@ -78,11 +96,11 @@ That run was discarded, the control fixed, and the matrix rerun.
 | 18,000 timing samples | All trial IDs present once per case, all durations positive |
 | Deterministic replay | All 110 rows identical to fragmentation.csv |
 | Four two-node fixtures | Claim references, widths, inventory and gang settings passed |
-| Offline Kubernetes decoding, defaulting and validation | 2,585 objects across six fixtures passed (2,510 + 29 + 11 + 12 + 11 + 12) |
+| Offline Kubernetes decoding, defaulting and validation | 2,605 objects across seven fixtures passed (2,510 + 29 + 11 + 12 + 11 + 12 + 20) |
 | Observer tests with mocked kubectl | Bound, wrong-node and timeout cases passed |
 | Invalid arguments | Zero nodes, excess workers, oversized fleet, zero samples and oversized export rejected |
 | Upstream gang scheduling plugin unit tests and Go vet | Passed |
-| Live KWOK binding, gang latency and Kueue admission | Passed on hosted runners. See [live results](LIVE.md). |
+| Live KWOK binding, gang placement and Kueue admission | Passed on hosted runners. See [live results](LIVE.md). |
 
 Offline validation covers built-in object validators. It excludes
 admission webhooks and Kueue CRDs. The separate live run observed the predicted 3/3/2/0 binding counts and verified 32 unique allocations.

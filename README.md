@@ -20,7 +20,7 @@ In the original [scale run](https://github.com/divyanshuprakas-h/dra-fleet-bench
 
 The [expanded scale experiment](LIVE.md#repeated-bursts-and-scheduler-timing) verified [144 bindings](bursts.csv) across nine batches. At 10,000 devices the median time to observe all 16 bindings was **0.485 seconds** across three trials. It measures successful scheduling attempts separately from client observations.
 
-The [quota, taint and fabric experiments](LIVE.md#quota-taints-and-fabric-placement) test three reasons why free devices may be unusable. Run them with the matrix phase.
+The [quota, taint and fabric experiments](LIVE.md#quota-taints-and-fabric-placement) test three reasons why free devices may be unusable. In the [recorded cases](RESULTS.md#quota-and-device-controls), both waiting Jobs recovered without resubmission. The same four devices could satisfy a request across two fabric domains only when the matching constraint was removed. Run these checks with the matrix phase.
 
 ## Try it in a minute
 

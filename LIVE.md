@@ -97,6 +97,8 @@ Run `bash live.sh matrix` on the disposable host described below. After the init
 | Device maintenance | Mark one of four devices NoSchedule. Give only the second request a matching device toleration. | The first four-device claim remains unallocated. The second binds all four IDs. Both Pods have identical node tolerations. |
 | Fabric locality | Require four devices sharing one fabric attribute. Compare a 2+2 split, four in one domain, and a split without the constraint. | Only the constrained split stays pending. Both controls must bind four distinct IDs on their selected node. |
 
+**Why the lifecycle matters.** In the [first attempt](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51757763753/job/160005486792) KWOK completed the holder automatically. The next Job bound immediately, so the exhaustion assertion failed. The matrix phase now removes the pod-complete stage from its disposable cluster before creating Jobs. Readiness and deletion remain active. This lets the harness choose when the holder releases quota.
+
 Each quota check requires a suspended Job with no owned Pod and a false QuotaReserved condition naming the GPU resource. Recovery must occur within 120 seconds of the intervention. Workload and Pod ownership are checked by Job UID.
 
 Each device case has its own node and pool. The harness reads back the stored devices and claims, polls for at least 60 seconds and checks FailedScheduling events by Pod UID for both negative cases. An observation timeout alone cannot pass. The fabric attribute models a device group within one node. It does not measure physical interconnect speed or cross-node topology.

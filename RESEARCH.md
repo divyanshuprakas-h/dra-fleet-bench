@@ -62,7 +62,9 @@ The [live run](LIVE.md) confirmed all four predictions. Stage non-Pod objects fi
 
 For latency, collect scheduler-side histograms separately from client-observed time to the last binding. Compare scheduler_scheduling_attempt_duration_seconds and scheduler_podgroup_scheduling_attempt_duration_seconds with sample counts and result labels. Keep versions, arrival rate, cluster size and claim shape fixed. Randomize run order and repeat runs. A four-Pod poll is unsuitable for tail latency.
 
-**Kueue extension.** Test quota admission separately using a ResourceClaimTemplate, a mapped DeviceClass and a topology-aware flavor. In Kueue v0.20 compare KueueDRADeviceFeasibility off and on with its prerequisites. Inspect QuotaReserved, Admitted, draNoFit diagnostics and Pod bindings. The existing quota.yaml has no topologyName and cannot demonstrate that feature. A single-Pod feasibility check does not establish multi-Pod gang placement.
+**Two kinds of locality.** The [fabric controls](LIVE.md#quota-taints-and-fabric-placement) use DRA matchAttribute to require equal fabric labels for four devices on one worker. That models a within-node placement rule. Kueue's topology-aware admission is a separate, cluster-level question.
+
+**Future Kueue extension.** Test quota admission separately using a ResourceClaimTemplate, a mapped DeviceClass and a topology-aware flavor. In Kueue v0.20 compare KueueDRADeviceFeasibility off and on with its prerequisites. Inspect QuotaReserved, Admitted, draNoFit diagnostics and Pod bindings. The existing quota.yaml has no topologyName and cannot demonstrate that feature. A single-Pod feasibility check does not establish multi-Pod gang placement.
 
 ## Related work and talk structure
 
@@ -71,4 +73,4 @@ For latency, collect scheduler-side histograms separately from client-observed t
 - [Kubernetes gang scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/) describes group minima and feature gates. [Scheduler metrics](https://kubernetes.io/docs/reference/instrumentation/metrics/) define the measurement boundaries.
 - [Kueue v0.20 DRA](https://kueue.sigs.k8s.io/v0.20/docs/concepts/dynamic_resource_allocation/) explains topology-aware feasibility and its limits. [KWOK](https://kwok.sigs.k8s.io/docs/generated/kwok/) simulates API resource lifecycles.
 
-**25-minute talk.** Ask the audience to vote on the 5,000-free question (2 min). Draw the two-node counterexample (4 min). Replay the allocator checks (6 min). Show where the four-to-five-device threshold appears and compare the random runs with the exact mean (5 min). Replay the live gang comparison and inspect the failed scheduling events (5 min). Close with measurement limitations and questions (3 min).
+[25-minute talk structure](TALK.md)
