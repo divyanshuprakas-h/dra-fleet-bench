@@ -84,7 +84,24 @@ After the placement test, [the first run](https://github.com/divyanshuprakas-h/d
 
 A [repeat](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415/job/159566066711) reproduced the placement counts, then failed while contacting the Kueue admission webhook immediately after rollout. The runner now probes admission with a server-side dry run. It retries transient webhook calls for up to 90 seconds per phase and fails immediately on a validation error. See the [corrected run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51624936484).
 
-This covers the successful admission path. It leaves open what happens with insufficient quota, device taints or topology-aware feasibility. The pause container is a scheduling probe.
+The original experiment covers successful admission. The pause container is a scheduling probe.
+
+## Quota, taints and fabric placement
+
+Run `bash live.sh matrix` on the disposable host described below. After the initial eight-device Job binds, [edges.py](edges.py) performs two quota transitions and five device placement checks. A pending Job is still eligible for reconsideration. These checks do not expect the API server to reject a valid Job.
+
+| Experiment | What changes | Required evidence |
+|---|---|---|
+| Exhausted queue | Another Job holds all eight units. Delete that holder. | The waiting Job targets a separate eight-device node. Its Workload reports insufficient unused GPU quota. The same Job then reserves eight and binds. |
+| Request above limit | Lower the queue limit to four before submitting an eight-device Job. Raise it to eight. | The Workload reports insufficient GPU quota. The original Job then reserves eight and binds. |
+| Device maintenance | Mark one of four devices NoSchedule. Give only the second request a matching device toleration. | The first four-device claim remains unallocated. The second binds all four IDs. Both Pods have identical node tolerations. |
+| Fabric locality | Require four devices sharing one fabric attribute. Compare a 2+2 split, four in one domain, and a split without the constraint. | Only the constrained split stays pending. Both controls must bind four distinct IDs on their selected node. |
+
+Each quota check requires a suspended Job with no owned Pod and a false QuotaReserved condition naming the GPU resource. Recovery must occur within 120 seconds of the intervention. Workload and Pod ownership are checked by Job UID.
+
+Each device case has its own node and pool. The harness reads back the stored devices and claims, polls for at least 60 seconds and checks FailedScheduling events by Pod UID for both negative cases. An observation timeout alone cannot pass. The fabric attribute models a device group within one node. It does not measure physical interconnect speed or cross-node topology.
+
+The limits and taints exist only in a disposable cluster. Do not run individual steps against a shared queue.
 
 ## Run it yourself
 

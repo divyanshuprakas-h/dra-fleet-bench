@@ -8,7 +8,7 @@
 
 ![Two example node pairs with identical free capacity, showing 625 workers versus zero across the full fleet](placement.svg)
 
-[Results](RESULTS.md) · [Live cluster evidence](LIVE.md) · [Research notes](RESEARCH.md) · [36-second allocator demo](demo.mp4) · [GitHub Actions](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/workflows/live.yml)
+[25-minute talk structure](TALK.md) · [Results](RESULTS.md) · [Live cluster evidence](LIVE.md) · [Research notes](RESEARCH.md) · [36-second allocator demo](demo.mp4) · [GitHub Actions](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/workflows/live.yml)
 
 **Version scope.** The offline allocator comes from Kubernetes development commit [765dd1d](https://github.com/kubernetes/kubernetes/commit/765dd1d145814464051056c0eff14b7357eace82) on the v1.38 alpha line. The live cluster runs v1.37.0. The two experiments answer different questions and cannot establish a performance difference between versions.
 
@@ -19,6 +19,8 @@ With three Pods requesting four devices each, **8 + 4** free slots let all three
 In the original [scale run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415/job/159566067164), Kubernetes bound eight Pods against 10,000 advertised devices. The client saw all eight by 0.520 seconds in the [first pass](bindings.csv) and 0.406 seconds in the [repeat](bindings-repeat.csv). These are observed batch times on simulated nodes.
 
 The [expanded scale experiment](LIVE.md#repeated-bursts-and-scheduler-timing) verified [144 bindings](bursts.csv) across nine batches. At 10,000 devices the median time to observe all 16 bindings was **0.485 seconds** across three trials. It measures successful scheduling attempts separately from client observations.
+
+The [quota, taint and fabric experiments](LIVE.md#quota-taints-and-fabric-placement) test three reasons why free devices may be unusable. Run them with the matrix phase.
 
 ## Try it in a minute
 
