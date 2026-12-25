@@ -18,3 +18,4 @@ for layout in packed even; do
   check placement.py "$layout"
   check placement.py "$layout" --gang
 done
+check -c 'import json, edges; print(json.dumps({"items": [obj for case in ("tainted","tolerated","split","local","unrestricted") for obj in edges.device_case(case)]}))'

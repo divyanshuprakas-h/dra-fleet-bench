@@ -48,3 +48,4 @@ PY
 kubectl -n kueue-system rollout restart deployment/kueue-controller-manager
 kubectl -n kueue-system rollout status deployment/kueue-controller-manager --timeout=240s
 python3 live.py quota
+python3 edges.py
