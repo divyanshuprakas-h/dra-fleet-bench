@@ -1,0 +1,26 @@
+name: Offline DRA checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: kubernetes/kubernetes
+          ref: 765dd1d145814464051056c0eff14b7357eace82
+          path: .kubernetes
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.0'
+          cache: false
+      - run: KUBE_SRC="$GITHUB_WORKSPACE/.kubernetes" sh check.sh
+      - run: |
+          python3 build_view.py
+          git diff --exit-code -- explorer.html placement.svg
