@@ -32,6 +32,9 @@ if [[ "${1:-matrix}" == scale ]]; then
   python3 scale.py
   exit 0
 fi
+# KWOK's fast profile completes Job Pods immediately, releasing quota before
+# a competing Job can be observed. Keep readiness and deletion stages active.
+kubectl delete stages.kwok.x-k8s.io pod-complete
 python3 live.py matrix
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/kueue/releases/download/v0.20.0/manifests.yaml
 kubectl -n kueue-system rollout status deployment/kueue-controller-manager --timeout=240s
