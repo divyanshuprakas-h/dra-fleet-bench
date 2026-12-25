@@ -1,6 +1,8 @@
 # Experiment results
 
-Measurements recorded on 24 December 2026 · [Commit history, 5–24 December 2026](PROGRESS.md)
+Original measurements from 24 December 2026 · [Experiment history](PROGRESS.md)
+
+**25 December follow-up.** All 144 Pods bound across nine bursts on simulated nodes. The [trial log](bursts.csv) and [methodology](LIVE.md#repeated-bursts-and-scheduler-timing) separate client observation from scheduler timing. The eight-Pod results below use the original protocol.
 
 **5,000 free devices supported anywhere from zero to 625 eight-device claims.**
 The difference was how the free slots were distributed across 1,250 nodes.

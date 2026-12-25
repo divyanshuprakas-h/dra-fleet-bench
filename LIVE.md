@@ -1,6 +1,6 @@
 # Live scheduler experiments
 
-Cluster runs on 24 December 2026 · [Commit history](PROGRESS.md)
+Original cluster runs on 24 December 2026 · [Commit history](PROGRESS.md)
 
 GitHub-hosted Ubuntu runner · Kubernetes v1.37.0 · kind v0.33.0 · KWOK v0.8.0
 
@@ -33,7 +33,24 @@ cases the harness verified 32 distinct allocations.
 
 [First placement log](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623339918/job/159564367262) · [Repeat job](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415/job/159566066711)
 
-## Eight-Pod bursts on a growing fleet
+## Repeated bursts and scheduler timing
+
+On 25 December 2026 the [scale job](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51755195465/job/159997182182) verified 144 distinct bindings across nine bursts. Each window recorded 16 successful scheduler attempts. [All nine summaries](bursts.csv) retain the precision printed by the workflow. The rate uses the unrounded elapsed time.
+
+| Ready workers | Bound across 3 bursts | Median batch time (s) | Batch range (s) | Mean successful attempt by trial (ms) |
+|---:|---:|---:|---:|---|
+| 10 | 48 | 0.273 | 0.267–0.286 | 35.669, 42.167, 32.158 |
+| 125 | 48 | 0.287 | 0.266–0.305 | 39.476, 47.964, 55.393 |
+| 1250 | 48 | 0.485 | 0.458–0.560 | 51.663, 77.997, 68.531 |
+
+The expanded [scale harness](scale.py) runs three bursts of 16 single-device Pods per fleet size. The same cluster grows from 10 to 125 to 1,250 simulated workers. Earlier allocations stay in place. The nine bursts start with 0, 16, 32, 48, 64, 80, 96, 112 and 128 reservations respectively. This design checks allocation uniqueness as the fleet grows. Inventory size, run order and occupancy vary together, so it cannot isolate the effect of node count.
+
+- **Client time** starts before Pod creation and ends when polling first sees the whole batch bound. The job prints each Pod, node, device and observation time.
+- **Scheduler time** uses the change in the Prometheus sum divided by the change in count for `scheduler_scheduling_attempt_duration_seconds` with `result="scheduled"`. The [reader](scheduler_metrics.py) uses a short-lived token with read access to /metrics on the disposable cluster. It samples over control-plane loopback before and after the batch. This mean includes all successful attempts during the window, potentially including system Pods. It cannot supply per-Pod timings or percentiles.
+
+The placement job now requires a FailedScheduling event for each pending Pod UID. Both fragmented cases need evidence that neither eligible node can allocate the claims. The blocked group also needs a minCount failure. The Kueue check only accepts a Workload and Pod controlled by the current Job UID.
+
+## Original eight-Pod bursts on a growing fleet
 
 The [scale job](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415/job/159566067164) used a separate cluster. It grew the same inventory, kept earlier claims, waited for the target Ready count, created eight new claims and paused five seconds before each burst. The clock started before creating Pods and stopped at the first observation of the last binding. Every device ID was checked against the pool and previous allocations.
 

@@ -2,17 +2,23 @@
 
 [![Live DRA lab](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/workflows/live.yml/badge.svg)](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/workflows/live.yml)
 
+[![Offline DRA checks](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/workflows/offline.yml/badge.svg)](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/workflows/offline.yml)
+
 **Can a fleet with 5,000 free GPUs fit one eight-GPU worker?** It depends on which nodes hold the free devices. On a synthetic fleet of 1,250 nodes, the Kubernetes DRA allocator fit 625 workers when the free devices were concentrated on empty nodes. It fit zero when each node had only four free slots.
 
 ![Two example node pairs with identical free capacity, showing 625 workers versus zero across the full fleet](placement.svg)
 
 [Results](RESULTS.md) · [Live cluster evidence](LIVE.md) · [Research notes](RESEARCH.md) · [36-second allocator demo](demo.mp4) · [GitHub Actions](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/workflows/live.yml)
 
+**Version scope.** The offline allocator comes from Kubernetes development commit [765dd1d](https://github.com/kubernetes/kubernetes/commit/765dd1d145814464051056c0eff14b7357eace82) on the v1.38 alpha line. The live cluster runs v1.37.0. The two experiments answer different questions and cannot establish a performance difference between versions.
+
 ## What happened on a running cluster
 
 With three Pods requesting four devices each, **8 + 4** free slots let all three bind. With **6 + 6**, two independent Pods bound, but a group requiring all three bound none. The scheduler reported that the minimum could not be met.
 
-In a separate [scale run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415/job/159566067164), Kubernetes bound eight Pods against 10,000 advertised devices. The client saw all eight by 0.520 seconds in the [first pass](bindings.csv) and 0.406 seconds in the [repeat](bindings-repeat.csv). These are observed batch times on simulated nodes.
+In the original [scale run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415/job/159566067164), Kubernetes bound eight Pods against 10,000 advertised devices. The client saw all eight by 0.520 seconds in the [first pass](bindings.csv) and 0.406 seconds in the [repeat](bindings-repeat.csv). These are observed batch times on simulated nodes.
+
+The [expanded scale experiment](LIVE.md#repeated-bursts-and-scheduler-timing) verified [144 bindings](bursts.csv) across nine batches. At 10,000 devices the median time to observe all 16 bindings was **0.485 seconds** across three trials. It measures successful scheduling attempts separately from client observations.
 
 ## Try it in a minute
 
@@ -65,3 +71,7 @@ The [original fixture generator](cluster.py) remains available for single-slot p
 ## Further reading
 
 [Kubernetes DRA](https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/) · [Gang scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/) · [KWOK](https://kwok.sigs.k8s.io/docs/user/kwok-in-cluster/) · [Kueue DRA](https://kueue.sigs.k8s.io/docs/concepts/dynamic_resource_allocation/) · [Experiment history](PROGRESS.md)
+
+## Contributing and license
+
+[How to reproduce a change](CONTRIBUTING.md) · [Apache License 2.0](LICENSE)

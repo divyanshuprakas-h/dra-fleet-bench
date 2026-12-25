@@ -1,6 +1,6 @@
 # DRA fleet bench progress
 
-The [published history](https://github.com/divyanshuprakas-h/dra-fleet-bench/commits/ef622438bf62bdc93486409182370b7e62f3a40d/) lists 22 commits dated 5–24 December 2026. The dates below are Git metadata. The [experiment results](RESULTS.md) and [live cluster runs](LIVE.md) were recorded on **24 December 2026**.
+The [original history](https://github.com/divyanshuprakas-h/dra-fleet-bench/commits/ef622438bf62bdc93486409182370b7e62f3a40d/) lists 22 commits dated 5–24 December 2026. The dates below are Git metadata. The original [experiment results](RESULTS.md) and [live cluster runs](LIVE.md) were recorded on **24 December 2026**.
 
 ## Commit history · December 2026
 
@@ -42,3 +42,8 @@ The [published history](https://github.com/divyanshuprakas-h/dra-fleet-bench/com
 - Repeated the scale test for 48 total binding observations. Added a Kueue webhook readiness check after a transient failure on the second placement run.
 
 The [first cluster run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623339918) passed. The [second run](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51623843415) reproduced the placement results but hit a Kueue webhook startup race. After adding a readiness probe, [both jobs passed](https://github.com/divyanshuprakas-h/dra-fleet-bench/actions/runs/51624936484).
+
+## 25 December 2026
+
+- [Tightened live checks](https://github.com/divyanshuprakas-h/dra-fleet-bench/commit/11420d4c676c8271cbd0dc45d90f4d91dcd6717b) after testing unrelated scheduling errors and stale Job references. Added repeated bursts and scheduler counter measurements.
+- [Added offline CI](https://github.com/divyanshuprakas-h/dra-fleet-bench/commit/9cab1d07d2d0059e873b6cb0252bfba47f3fa5f5) against the original Kubernetes source revision. The local replay matched all 110 cases and passed the fixture and gang scheduling checks.
